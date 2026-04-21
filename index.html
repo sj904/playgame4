@@ -309,7 +309,6 @@
                 ctx.fill();
 
                 ctx.fillStyle = '#fff';
-                const eyeOffset = 3;
                 const eyeSize = 3;
                 let eye1X, eye1Y, eye2X, eye2Y;
 
@@ -373,27 +372,27 @@
                         y: head.y + dir.y
                     };
 
-                    let score = 0;
+                    let currentScore = 0;
 
                     if (newHead.x < 0 || newHead.x >= tileCount || 
                         newHead.y < 0 || newHead.y >= tileCount) {
-                        score -= 1000;
+                        currentScore -= 1000;
                     }
 
                     if (this.checkCollisionWithPoint(newHead, this.body.slice(0, -1))) {
-                        score -= 1000;
+                        currentScore -= 1000;
                     }
 
                     for (const snake of allSnakes) {
                         if (snake === this || !snake.alive) continue;
                         if (this.checkCollisionWithPoint(newHead, snake.body)) {
-                            score -= 500;
+                            currentScore -= 500;
                         }
                     }
 
                     const distToCenter = Math.abs(newHead.x - tileCount / 2) + 
                                          Math.abs(newHead.y - tileCount / 2);
-                    score += distToCenter * 0.1;
+                    currentScore += distToCenter * 0.1;
 
                     for (const snake of allSnakes) {
                         if (snake === this || !snake.alive) continue;
@@ -401,12 +400,12 @@
                         const dist = Math.abs(newHead.x - otherHead.x) + 
                                     Math.abs(newHead.y - otherHead.y);
                         if (dist < 5) {
-                            score -= (5 - dist) * 50;
+                            currentScore -= (5 - dist) * 50;
                         }
                     }
 
-                    if (score > bestScore) {
-                        bestScore = score;
+                    if (currentScore > bestScore) {
+                        bestScore = currentScore;
                         bestDirection = dir;
                     }
                 }
@@ -428,62 +427,62 @@
             constructor(snakes) {
                 this.position = this.generatePosition(snakes);
                 this.color = this.getRandomColor();
-        }
-
-        getRandomColor() {
-            const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff'];
-            return colors[Math.floor(Math.random() * colors.length)];
-        }
-
-        generatePosition(snakes) {
-            let position;
-            let valid = false;
-            
-            while (!valid) {
-                position = {
-                    x: Math.floor(Math.random() * tileCount),
-                    y: Math.floor(Math.random() * tileCount)
-                };
-
-                valid = true;
-                for (const snake of snakes) {
-                    if (!snake.alive) continue;
-                    for (const segment of snake.body) {
-                        if (segment.x === position.x && segment.y === position.y) {
-                            valid = false;
-                            break;
-                        }
-                    }
-                    if (!valid) break;
-                }
             }
-            return position;
-        }
 
-        draw() {
-            ctx.fillStyle = this.color;
-            ctx.beginPath();
-            ctx.arc(
-                this.position.x * gridSize + gridSize / 2,
-                this.position.y * gridSize + gridSize / 2,
-                gridSize / 2 - 2,
-                0,
-                Math.PI * 2
-            );
-            ctx.fill();
+            getRandomColor() {
+                const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff'];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
 
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-            ctx.beginPath();
-            ctx.arc(
-                this.position.x * gridSize + gridSize / 2 - 2,
-                this.position.y * gridSize + gridSize / 2 - 2,
-                3,
-                0,
-                Math.PI * 2
-            );
-            ctx.fill();
+            generatePosition(snakes) {
+                let position;
+                let valid = false;
+                
+                while (!valid) {
+                    position = {
+                        x: Math.floor(Math.random() * tileCount),
+                        y: Math.floor(Math.random() * tileCount)
+                    };
+
+                    valid = true;
+                    for (const snake of snakes) {
+                        if (!snake.alive) continue;
+                        for (const segment of snake.body) {
+                            if (segment.x === position.x && segment.y === position.y) {
+                                valid = false;
+                                break;
+                            }
+                        }
+                        if (!valid) break;
+                    }
+                }
+                return position;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(
+                    this.position.x * gridSize + gridSize / 2,
+                    this.position.y * gridSize + gridSize / 2,
+                    gridSize / 2 - 2,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(
+                    this.position.x * gridSize + gridSize / 2 - 2,
+                    this.position.y * gridSize + gridSize / 2 - 2,
+                    3,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+            }
         }
-    }
 
         let playerSnake;
         let aiSnakes = [];
